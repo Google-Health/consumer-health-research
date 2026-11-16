@@ -1,0 +1,12 @@
+# Copyright 2026 Google LLC
+#
+# Use of this source code is governed by a BSD-style
+# license that can be found in the LICENSE file or at
+# https://developers.google.com/open-source/licenses/bsd
+
+absl-py>=2.0.0
+numpy>=1.26.0
+pandas>=2.1.0
+pyarrow>=14.0.0
+safetensors>=0.4.0
+torch>=2.3.0
