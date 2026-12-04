@@ -150,8 +150,8 @@ def load_embedding_pool(path: str) -> dict[str, np.ndarray]:
 def save_embedding_pool(pool: dict[str, np.ndarray], path: str):
   """Saves embeddings to the given path, supporting multiple formats."""
   parent_dir = os.path.dirname(path)
-  if not os.path.exists(parent_dir):
-    os.makedirs(parent_dir)
+  if parent_dir:
+    os.makedirs(parent_dir, exist_ok=True)
 
   logging.info('Saving %d embeddings to %s', len(pool), path)
   if path.endswith('.parquet'):

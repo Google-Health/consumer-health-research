@@ -68,6 +68,13 @@ def _serialize_node_for_embedding(node: graph_module.FHIRNode) -> str:
   return ', '.join(parts)
 
 
+def _ensure_utc(dt: datetime.datetime) -> datetime.datetime:
+  """Returns `dt` as timezone-aware UTC (interpreting naive datetimes as UTC)."""
+  if dt.tzinfo is None:
+    return dt.replace(tzinfo=datetime.timezone.utc)
+  return dt
+
+
 class CausalSaliencyLinearizer:
   """Linearizes a graph into a text prompt based on causal saliency."""
 
@@ -98,7 +105,7 @@ class CausalSaliencyLinearizer:
     max_timestamp = datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
     if self.anchor_date:
       if isinstance(self.anchor_date, datetime.datetime):
-        max_timestamp = self.anchor_date
+        max_timestamp = _ensure_utc(self.anchor_date)
       else:
         # Convert date to datetime
         max_timestamp = datetime.datetime.combine(
@@ -107,8 +114,10 @@ class CausalSaliencyLinearizer:
     else:
       # Fallback to graph max logic
       for node in nodes_to_embed:
-        if node.timestamp and node.timestamp > max_timestamp:
-          max_timestamp = node.timestamp
+        if node.timestamp:
+          node_ts = _ensure_utc(node.timestamp)
+          if node_ts > max_timestamp:
+            max_timestamp = node_ts
 
     time_range = mock.MagicMock()
     time_range.query_type = 'none'
@@ -154,10 +163,10 @@ class CausalSaliencyLinearizer:
       # 1. Temporal Masking (Range)
       temporal_mask = 1.0
       if node.timestamp and time_range.query_type not in ('none', 'recent'):
-        node_ts = node.timestamp
-        if time_range.start and node_ts < time_range.start:
+        node_ts = _ensure_utc(node.timestamp)
+        if time_range.start and node_ts < _ensure_utc(time_range.start):
           temporal_mask = 0.1
-        if time_range.end and node_ts > time_range.end:
+        if time_range.end and node_ts > _ensure_utc(time_range.end):
           temporal_mask = 0.1
 
       # 2. Recency Boost
@@ -169,20 +178,22 @@ class CausalSaliencyLinearizer:
           > datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)
       ):
         # Linear decay based on days from max_timestamp (which might be anchor_date)
-        delta_days = (max_timestamp - node.timestamp).days
+        delta_days = (max_timestamp - _ensure_utc(node.timestamp)).days
         # Decay over 1 year (365 days)
         recency_score = max(0.0, 1.0 - (delta_days / 365.0))
 
       # 3. Relative Time (Anchor)
       anchor_mask = 1.0
       if anchor_time and node.timestamp:
+        node_ts = _ensure_utc(node.timestamp)
+        anchor_utc = _ensure_utc(anchor_time)
         if time_range.raw_query_span and 'after' in time_range.raw_query_span:
-          if node.timestamp < anchor_time:
+          if node_ts < anchor_utc:
             anchor_mask = 0.1
         elif (
             time_range.raw_query_span and 'before' in time_range.raw_query_span
         ):
-          if node.timestamp > anchor_time:
+          if node_ts > anchor_utc:
             anchor_mask = 0.1
 
       # 4. Always Include

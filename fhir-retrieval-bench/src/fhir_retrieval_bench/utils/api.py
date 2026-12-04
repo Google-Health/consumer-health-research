@@ -564,7 +564,13 @@ class AnthropicVertexBackend(BaseBackend):
         extra_config=extra_config,
     )
 
-    return _retry(self._generate, llm_config.model, contents, kwargs)
+    return _retry(
+        self._generate,
+        llm_config.model,
+        contents,
+        kwargs,
+        keyring=self._keyring,
+    )
 
   def _generate(
       self,
@@ -573,12 +579,13 @@ class AnthropicVertexBackend(BaseBackend):
       kwargs: dict[str, Any],
   ) -> str:
     """Generate response text via Anthropic Vertex API."""
-    system_prompt = kwargs.pop("system", "")
+    call_kwargs = dict(kwargs)
+    system_prompt = call_kwargs.pop("system", "")
     response = self._client.messages.create(
         model=model,
         messages=[{"role": "user", "content": contents}],
         system=system_prompt,
-        **kwargs,
+        **call_kwargs,
     )
     return response.content[0].text  # pylint: disable=attribute-error
 
