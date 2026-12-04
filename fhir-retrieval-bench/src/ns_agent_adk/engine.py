@@ -75,8 +75,8 @@ def parse_events(events: list[Any]) -> dict[str, Any]:
         # 1. Extract Token Usage (Only present on 'model' turns usually)
         usage = getattr(event, 'usage_metadata', None)
         if usage:
-            current_prompt_count = getattr(usage, 'prompt_token_count', 0)
-            total_tokens = getattr(usage, 'total_token_count', 0)
+            current_prompt_count = getattr(usage, 'prompt_token_count', 0) or 0
+            total_tokens = getattr(usage, 'total_token_count', 0) or 0
             
             step_data["prompt_tokens_this_step"] = current_prompt_count
             step_data["cumulative_context_size"] = total_tokens
@@ -98,9 +98,9 @@ def parse_events(events: list[Any]) -> dict[str, Any]:
                 stats["aggregate_summary"]["peak_cumulative_tokens"] = total_tokens
 
             # Tokens generated natively during this step
-            candidates = getattr(usage, 'candidates_token_count', 0)
-            thoughts = getattr(usage, 'thoughts_token_count', 0)
-            step_data["tokens_generated_this_step"] = candidates + (thoughts if thoughts else 0)
+            candidates = getattr(usage, 'candidates_token_count', 0) or 0
+            thoughts = getattr(usage, 'thoughts_token_count', 0) or 0
+            step_data["tokens_generated_this_step"] = candidates + thoughts
 
         # 2. Extract Tool Calls, Responses, and Text
         parts = getattr(content, 'parts', []) if content else []

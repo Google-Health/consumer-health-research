@@ -75,7 +75,8 @@ class ChronologicalHypergraph:
 
     encounters = sorted(
         [r for r in resources if r.get('resourceType') == 'Encounter'],
-        key=lambda r: self._get_timestamp(r) or datetime.datetime.min,
+        key=lambda r: self._get_timestamp(r)
+        or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
     )
 
     # Create Hypernodes from Encounters

@@ -435,9 +435,12 @@ class EmbeddingCSLStrategy(base.RAGStrategy):
         model_name=embedding_config.model,
     )
     self.saliency_threshold = saliency_threshold
-    self.similarities_dir = os.path.join(output_dir, "similarities")
     self.cache_dir = cache_dir
-    os.makedirs(self.similarities_dir)
+    if output_dir is not None:
+      self.similarities_dir = os.path.join(output_dir, "similarities")
+      os.makedirs(self.similarities_dir, exist_ok=True)
+    else:
+      self.similarities_dir = None
     logger.info(
         "Initialized: embedding_model=%s saliency_threshold=%.2f"
         " similarities_dir=%s",
