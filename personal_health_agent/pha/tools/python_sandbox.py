@@ -471,25 +471,38 @@ def _autofix_truncated_code(code: str) -> str:
             match_map = {'(': ')', '[': ']', '{': '}'}
             in_string = False
             string_char = None
-            
-            for i, ch in enumerate(code):
+            i = 0
+
+            while i < len(code):
+                ch = code[i]
                 if in_string:
-                    if ch == string_char and (i == 0 or code[i-1] != '\\'):
+                    if ch == '\\':
+                        i += 2
+                        continue
+                    if len(string_char) == 3:
+                        if code[i:i+3] == string_char:
+                            in_string = False
+                            i += 3
+                            continue
+                    elif ch == string_char:
                         in_string = False
+                    i += 1
                     continue
                 if ch in ('"', "'"):
                     # Check for triple quotes
                     if code[i:i+3] in ('"""', "'''"):
                         string_char = code[i:i+3]
                         in_string = True
-                    else:
-                        string_char = ch
-                        in_string = True
+                        i += 3
+                        continue
+                    string_char = ch
+                    in_string = True
                 elif ch in match_map:
                     stack.append(match_map[ch])
                 elif ch in (')', ']', '}'):
                     if stack and stack[-1] == ch:
                         stack.pop()
+                i += 1
             
             if stack:
                 fixed = code.rstrip() + ''.join(reversed(stack))

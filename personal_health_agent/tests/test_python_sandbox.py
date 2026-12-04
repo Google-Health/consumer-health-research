@@ -8,6 +8,7 @@ import pytest
 import pandas as pd
 
 from pha.tools.python_sandbox import (
+    _autofix_truncated_code,
     get_python_sandbox,
     PhdaPythonRequest,
     PhdaPythonReply,
@@ -152,3 +153,28 @@ class TestPhdaPythonReply:
         request = PhdaPythonRequest(request="x", include_traceback_for_errors=True)
         result = sandbox.execute(request)
         assert isinstance(result.has_error(), bool)
+
+
+class TestAutofixTruncatedCode:
+    """Tests for _autofix_truncated_code string and delimiter handling."""
+
+    @pytest.mark.parametrize("quote", ['"""', "'''"])
+    def test_closes_delimiter_after_triple_quoted_docstring(self, quote):
+        code = (
+            "def analysis(summary_df=None):\n"
+            f"    {quote}Return average steps.{quote}\n"
+            "    avg = summary_df['steps'].mean("
+        )
+        fixed = _autofix_truncated_code(code)
+        compile(fixed, "<string>", "exec")
+        assert fixed.endswith(")")
+
+    def test_ignores_unmatched_delimiters_inside_triple_quoted_string(self):
+        code = (
+            'def analysis():\n'
+            '    """Ignore unmatched ( and [ and \' inside docstring."""\n'
+            '    return sum([1, 2'
+        )
+        fixed = _autofix_truncated_code(code)
+        compile(fixed, "<string>", "exec")
+        assert fixed.endswith("])")
