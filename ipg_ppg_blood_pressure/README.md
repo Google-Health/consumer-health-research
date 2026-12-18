@@ -1,6 +1,6 @@
 # Deep-Tissue Hemodynamic Sensing: Comparative Morphological Analysis and Single-Occasion Blood Pressure Status Classification using Bioimpedance and Photoplethysmography
 
-This folder describes the [dataset](#dataset) and provides [loader code](#code) for the manuscript "Deep-Tissue Hemodynamic Sensing: Comparative Morphological Analysis and Single-Occasion Blood Pressure Status Classification using Bioimpedance and Photoplethysmography", accepted for publication in npj Health Systems. An earlier version is available as a [preprint](https://www.medrxiv.org/content/10.64898/2026.06.17.26355894v1).
+This folder describes the [dataset](#dataset) and provides [loader code](#code) for the article ["Deep-tissue hemodynamic sensing: comparative morphological analysis and single-occasion blood pressure status classification using bioimpedance and photoplethysmography"](https://www.nature.com/articles/s44401-026-00172-2), published in *npj Health Systems*.
 
 ## Overview
 
@@ -143,11 +143,15 @@ If you use or refer to the dataset in a paper, abstract, poster, or presentation
 
 ```bib
 @article{thomson2026deeptissue,
-  title={Deep-Tissue Hemodynamic Sensing: Comparative Morphological Analysis and Single-Occasion Blood Pressure Status Classification using Bioimpedance and Photoplethysmography},
+  title={Deep-tissue hemodynamic sensing: comparative morphological analysis and single-occasion blood pressure status classification using bioimpedance and photoplethysmography},
   author={Thomson, Seamus and Jung, Seobin and Pantelopoulos, Alexandros and Deshpande, Aniket and Cai, Lawrence and Blanchard, Emily and Wasson, Jackie and Mukherjee, Debanjan and Sunden, Lindsey and Sheng, Sam and Patel, Shwetak},
   journal={npj Health Systems},
+  volume={3},
+  number={1},
+  pages={117},
   year={2026},
-  note={Accepted for publication. Preprint: https://doi.org/10.64898/2026.06.17.26355894}
+  doi={10.1038/s44401-026-00172-2},
+  url={https://www.nature.com/articles/s44401-026-00172-2}
 }
 ```
 
